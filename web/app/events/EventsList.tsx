@@ -24,10 +24,11 @@ export default function EventsList({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
+      {/* Phones: one swipeable row bleeding to the screen edge. sm+: wraps. */}
+      <div className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         <button
           onClick={() => setSelectedCategory(null)}
-          className={`rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
+          className={`shrink-0 whitespace-nowrap rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
             selectedCategory === null
               ? "border-transparent bg-primary-container text-on-primary-container"
               : "border-outline text-on-surface hover:bg-surface-container"
@@ -39,7 +40,7 @@ export default function EventsList({
           <button
             key={category.category_id}
             onClick={() => setSelectedCategory(category.category_id)}
-            className={`rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
+            className={`shrink-0 whitespace-nowrap rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
               selectedCategory === category.category_id
                 ? "border-transparent bg-primary-container text-on-primary-container"
                 : "border-outline text-on-surface hover:bg-surface-container"
