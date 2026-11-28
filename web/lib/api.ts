@@ -1,3 +1,5 @@
+import { TIME_ZONE } from "./format";
+
 export interface Category {
   category_id: number;
   name: string;
@@ -65,9 +67,14 @@ async function apiFetch<T>(path: string, token?: string): Promise<T> {
   return res.json();
 }
 
-export async function getEvents(): Promise<EventSummary[]> {
-  const result = await apiFetch<{ data: EventSummary[] }>("/events?status=Published&pageSize=100");
-  return result.data;
+// Upcoming published events (from today, local time). `total` counts all of
+// them; `events` is capped at the API's 100-per-page maximum.
+export async function getEvents(): Promise<{ events: EventSummary[]; total: number }> {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: TIME_ZONE }); // YYYY-MM-DD
+  const result = await apiFetch<{ data: EventSummary[]; total: number }>(
+    `/events?status=Published&pageSize=100&from=${today}`
+  );
+  return { events: result.data, total: result.total };
 }
 
 export async function getCategories(): Promise<Category[]> {

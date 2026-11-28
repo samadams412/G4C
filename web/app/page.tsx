@@ -7,8 +7,8 @@ export default async function Home() {
   let eventCount = 0;
   let categoryCount = 0;
   try {
-    const [events, categories] = await Promise.all([getEvents(), getCategories()]);
-    eventCount = events.length;
+    const [{ total }, categories] = await Promise.all([getEvents(), getCategories()]);
+    eventCount = total;
     categoryCount = categories.length;
   } catch {
     // stats are decorative; keep the hero working even if the API is down
