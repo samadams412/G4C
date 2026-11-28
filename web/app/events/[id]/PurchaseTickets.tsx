@@ -14,17 +14,24 @@ type Step =
   | { name: "done"; total: number; quantity: number }
   | { name: "failed" };
 
-const STRIPE_APPEARANCE = {
-  theme: "stripe" as const,
-  variables: {
-    colorPrimary: "#9D3D00", // primary
-    colorBackground: "#FFF4F0", // background
-    colorText: "#4A2507", // on-surface
-    colorDanger: "#B02500", // error
-    fontFamily: '"Public Sans", system-ui, -apple-system, sans-serif',
-    borderRadius: "8px", // radius-sm
-  },
-};
+// Stripe's iframe can't read our CSS, so the current theme's token values are read
+// from the page (globals.css stores them as "R G B") and handed over as hex.
+function stripeAppearance() {
+  const css = getComputedStyle(document.documentElement);
+  const hex = (token: string) =>
+    "#" + css.getPropertyValue(`--${token}`).trim().split(/\s+/).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+  return {
+    theme: document.documentElement.dataset.theme === "dark" ? ("night" as const) : ("stripe" as const),
+    variables: {
+      colorPrimary: hex("primary"),
+      colorBackground: hex("background"),
+      colorText: hex("on-surface"),
+      colorDanger: hex("error"),
+      fontFamily: '"Public Sans", system-ui, -apple-system, sans-serif',
+      borderRadius: "8px", // radius-sm
+    },
+  };
+}
 
 // Stripe's iframe can't see this page's CSS variables or next/font files, so
 // the family is named literally and loaded here.
@@ -111,7 +118,7 @@ export default function PurchaseTickets({
     return (
       <Elements
         stripe={getStripe()}
-        options={{ clientSecret: step.clientSecret, appearance: STRIPE_APPEARANCE, fonts: STRIPE_FONTS }}
+        options={{ clientSecret: step.clientSecret, appearance: stripeAppearance(), fonts: STRIPE_FONTS }}
       >
         {/* Summary of the reservation the server just created (its own qty and total). */}
         <p className="mt-4 flex justify-between rounded-radius-sm bg-surface-container-highest px-3 py-2 text-body-medium text-on-surface">
