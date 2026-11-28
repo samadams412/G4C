@@ -20,9 +20,7 @@ export default async function EventDetailPage({ params }: { params: { id: string
   const activeTickets = tickets.filter((t) => t.status !== "Refunded");
   const prices = activeTickets.map((t) => Number(t.price)).filter((p) => !Number.isNaN(p));
   const minPrice = prices.length ? Math.min(...prices) : null;
-  const maxPrice = prices.length ? Math.max(...prices) : null;
-  const spotsTaken = activeTickets.length;
-  const remaining = Math.max(0, event.capacity - spotsTaken);
+  const remaining = Math.max(0, event.capacity - activeTickets.length);
   const soldOut = remaining <= 0;
 
   return (
@@ -68,17 +66,12 @@ export default async function EventDetailPage({ params }: { params: { id: string
 
         <div className="rounded-radius-lg bg-surface-container-high p-space-24">
           <h2 className="mb-2 font-heading text-title-large text-on-surface">Tickets</h2>
-          {minPrice === null ? (
-            <p className="text-body-medium text-on-surface-variant">No tickets available yet.</p>
-          ) : (
-            <p className="text-body-medium text-on-surface-variant">
-              {minPrice === maxPrice
-                ? `$${minPrice.toFixed(2)} per ticket`
-                : `$${minPrice.toFixed(2)}–$${maxPrice!.toFixed(2)} per ticket`}
-            </p>
-          )}
+          {/* The API charges the lowest existing ticket price, so that is the only price shown. */}
+          <p className="text-body-medium text-on-surface-variant">
+            {minPrice === null ? "No tickets available yet." : `$${minPrice.toFixed(2)} per ticket`}
+          </p>
           <p className={`mt-1 text-title-small ${soldOut ? "text-error" : "text-on-surface"}`}>
-            {soldOut ? "Sold out" : `${spotsTaken} of ${event.capacity} spots taken`}
+            {soldOut ? "Sold out" : `${remaining.toLocaleString("en-US")} spots left`}
           </p>
           {event.status === "Published" && (
             <PurchaseTickets

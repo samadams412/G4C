@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Elements } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe";
@@ -65,8 +66,17 @@ export default function PurchaseTickets({
 
   if (step.name === "done") {
     return (
-      <div className="mt-4 rounded-radius-sm border-2 border-primary bg-surface-container-highest px-4 py-3 text-title-small text-on-surface">
-        {step.quantity} ticket{step.quantity === 1 ? "" : "s"} confirmed for ${step.total.toFixed(2)}.
+      <div role="status" className="mt-4 flex flex-col gap-space-8 rounded-radius-md border-2 border-primary bg-surface-container-highest p-space-16">
+        <h3 className="font-heading text-title-large text-on-surface">You&apos;re going!</h3>
+        <p className="text-body-medium text-on-surface">
+          {step.quantity} ticket{step.quantity === 1 ? "" : "s"} confirmed · ${step.total.toFixed(2)} total
+        </p>
+        <Link
+          href="/account"
+          className="mt-space-8 inline-flex items-center justify-center self-start rounded-radius-sm bg-primary px-4 py-2 text-label-large text-on-primary"
+        >
+          View my tickets
+        </Link>
       </div>
     );
   }
