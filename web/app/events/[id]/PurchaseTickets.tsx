@@ -44,6 +44,11 @@ const STRIPE_FONTS = [
 // POST /webhooks/stripe lands and flips it — that can trail the browser's
 // confirmPayment call by a beat.
 const POLL_INTERVAL_MS = 1500;
+
+function scrollToTickets() {
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("tickets")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+}
 const POLL_TIMEOUT_MS = 30_000;
 
 export default function PurchaseTickets({
@@ -70,6 +75,27 @@ export default function PurchaseTickets({
       if (pollTimer.current) clearInterval(pollTimer.current);
     };
   }, []);
+
+  // Card form / confirmation: bring the panel to the top so Pay and the result aren't below
+  // the fold. Stripe's iframe keeps growing after it mounts, so re-aim on each resize for a
+  // moment, and stop as soon as the visitor scrolls on their own.
+  useEffect(() => {
+    if (step.name !== "pay" && step.name !== "done") return;
+    const panel = document.getElementById("tickets");
+    if (!panel) return;
+    const observer = new ResizeObserver(scrollToTickets);
+    observer.observe(panel);
+    const stop = () => observer.disconnect();
+    const timer = setTimeout(stop, 1500);
+    window.addEventListener("wheel", stop, { once: true });
+    window.addEventListener("touchstart", stop, { once: true });
+    return () => {
+      stop();
+      clearTimeout(timer);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [step.name]);
 
   if (step.name === "done") {
     return (
@@ -120,21 +146,23 @@ export default function PurchaseTickets({
         stripe={getStripe()}
         options={{ clientSecret: step.clientSecret, appearance: stripeAppearance(), fonts: STRIPE_FONTS }}
       >
-        {/* Summary of the reservation the server just created (its own qty and total). */}
-        <p className="mt-4 flex justify-between rounded-radius-sm bg-surface-container-highest px-3 py-2 text-body-medium text-on-surface">
-          <span>
-            {step.quantity} ticket{step.quantity === 1 ? "" : "s"} reserved
-          </span>
-          <span className="text-title-medium">${step.total.toFixed(2)}</span>
-        </p>
-        <CheckoutForm
-          total={step.total}
-          onCancel={() => setStep({ name: "select" })}
-          onSettled={() => {
-            setStep({ name: "pending", orderId: step.orderId, total: step.total, quantity: step.quantity });
-            pollOrder(step.orderId, step.total, step.quantity);
-          }}
-        />
+        <div data-checkout>
+          {/* Summary of the reservation the server just created (its own qty and total). */}
+          <p className="mt-4 flex justify-between rounded-radius-sm bg-surface-container-highest px-3 py-2 text-body-medium text-on-surface">
+            <span>
+              {step.quantity} ticket{step.quantity === 1 ? "" : "s"} reserved
+            </span>
+            <span className="text-title-medium">${step.total.toFixed(2)}</span>
+          </p>
+          <CheckoutForm
+            total={step.total}
+            onCancel={() => setStep({ name: "select" })}
+            onSettled={() => {
+              setStep({ name: "pending", orderId: step.orderId, total: step.total, quantity: step.quantity });
+              pollOrder(step.orderId, step.total, step.quantity);
+            }}
+          />
+        </div>
       </Elements>
     );
   }

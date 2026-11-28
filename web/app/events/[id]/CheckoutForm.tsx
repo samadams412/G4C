@@ -57,7 +57,8 @@ export default function CheckoutForm({
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
-      <PaymentElement options={{ layout: { type: "accordion", defaultCollapsed: false } }} />
+      {/* Tabs keep Card/Bank/Klarna on one row; hiding the optional Link sign-up saves ~220px. */}
+      <PaymentElement options={{ layout: "tabs", wallets: { link: "never" } }} />
       {error && <p className="rounded-radius-sm bg-error-container px-3 py-2 text-body-medium text-on-error-container">{error}</p>}
       <div className="flex gap-2">
         <button

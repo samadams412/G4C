@@ -32,7 +32,9 @@ export default async function EventDetailPage({ params }: { params: { id: string
         </Link>
         <hr className="mb-8 border-outline-variant" />
 
-        {/* lg+: info left, sticky Tickets panel right. Below lg this wrapper is plain block flow. */}
+        {/* lg+: info left, sticky Tickets panel right. Below lg this wrapper is plain block flow.
+            Once the card form is open ([data-checkout]) the panel spans both columns, so Stripe
+            gets room to put card, expiry and CVC on one row instead of stacking them. */}
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-space-32">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -69,7 +71,10 @@ export default async function EventDetailPage({ params }: { params: { id: string
             )}
           </div>
 
-          <div className="rounded-radius-lg bg-surface-container-high p-space-24 lg:sticky lg:top-space-24">
+          <div
+            id="tickets"
+            className="scroll-mt-space-16 rounded-radius-lg bg-surface-container-high p-space-24 lg:sticky lg:top-space-24 lg:has-[[data-checkout]]:static lg:has-[[data-checkout]]:col-span-2"
+          >
             <h2 className="mb-2 font-heading text-title-large text-on-surface">Tickets</h2>
             {/* The API charges the lowest existing ticket price, so that is the only price shown. */}
             <p className="text-body-medium text-on-surface-variant">
