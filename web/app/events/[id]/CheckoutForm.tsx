@@ -57,7 +57,7 @@ export default function CheckoutForm({
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
-      <PaymentElement />
+      <PaymentElement options={{ layout: { type: "accordion", defaultCollapsed: false } }} />
       {error && <p className="rounded-radius-sm bg-error-container px-3 py-2 text-body-medium text-on-error-container">{error}</p>}
       <div className="flex gap-2">
         <button

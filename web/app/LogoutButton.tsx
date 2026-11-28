@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-export default function LogoutButton() {
+export default function LogoutButton({ className }: { className: string }) {
   const router = useRouter();
 
   async function handleLogout() {
@@ -12,10 +12,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
-      onClick={handleLogout}
-      className="font-heading text-sm font-bold text-ink hover:text-violet"
-    >
+    <button onClick={handleLogout} className={className}>
       Log out
     </button>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import type { Category, EventSummary } from "@/lib/api";
 import EventCard from "./EventCard";
 
@@ -12,6 +13,7 @@ export default function EventsList({
   categories: Category[];
 }) {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const filteredEvents = useMemo(() => {
     if (selectedCategory === null) return events;
@@ -22,10 +24,11 @@ export default function EventsList({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap gap-2">
+      {/* Phones: one swipeable row bleeding to the screen edge. sm+: wraps. */}
+      <div className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
         <button
           onClick={() => setSelectedCategory(null)}
-          className={`rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
+          className={`shrink-0 whitespace-nowrap rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
             selectedCategory === null
               ? "border-transparent bg-primary-container text-on-primary-container"
               : "border-outline text-on-surface hover:bg-surface-container"
@@ -37,7 +40,7 @@ export default function EventsList({
           <button
             key={category.category_id}
             onClick={() => setSelectedCategory(category.category_id)}
-            className={`rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
+            className={`shrink-0 whitespace-nowrap rounded-radius-full border px-4 py-2 text-label-large transition-colors ${
               selectedCategory === category.category_id
                 ? "border-transparent bg-primary-container text-on-primary-container"
                 : "border-outline text-on-surface hover:bg-surface-container"
@@ -54,8 +57,22 @@ export default function EventsList({
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-space-16 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event) => (
-            <EventCard key={event.event_id} event={event} />
+          {filteredEvents.map((event, i) => (
+            <motion.div
+              key={event.event_id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              // Stagger across a row; reduced motion keeps the fade but drops the slide.
+              transition={{
+                duration: 0.4,
+                ease: "easeOut",
+                delay: (i % 3) * 0.08,
+                y: reduceMotion ? { duration: 0 } : undefined,
+              }}
+            >
+              <EventCard event={event} />
+            </motion.div>
           ))}
         </div>
       )}
