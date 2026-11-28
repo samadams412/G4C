@@ -1,13 +1,6 @@
 import Link from "next/link";
 import type { EventSummary } from "@/lib/api";
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-}
+import { formatEventDate } from "@/lib/format";
 
 export default function EventCard({ event }: { event: EventSummary }) {
   return (
@@ -27,7 +20,7 @@ export default function EventCard({ event }: { event: EventSummary }) {
         {event.description && (
           <p className="line-clamp-2 text-body-medium text-on-surface-variant">{event.description}</p>
         )}
-        <p className="text-label-large text-primary">{formatDate(event.start_time)}</p>
+        <p className="text-label-large text-primary">{formatEventDate(event.start_time)}</p>
       </article>
     </Link>
   );

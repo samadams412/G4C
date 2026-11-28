@@ -1,19 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEvent, getEventTickets } from "@/lib/api";
+import { formatEventDateTime } from "@/lib/format";
 import { getSessionUser } from "@/lib/session";
 import PurchaseTickets from "./PurchaseTickets";
-
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 export default async function EventDetailPage({ params }: { params: { id: string } }) {
   const eventId = Number(params.id);
@@ -62,7 +52,7 @@ export default async function EventDetailPage({ params }: { params: { id: string
         <h1 className="mb-6 mt-3 font-heading text-headline-large text-on-background">{event.title}</h1>
 
         <div className="mb-6 flex flex-col gap-2 rounded-radius-md bg-surface-container p-space-16">
-          <p className="text-title-medium text-on-surface">{formatDateTime(event.start_time)}</p>
+          <p className="text-title-medium text-on-surface">{formatEventDateTime(event.start_time)}</p>
           <p className="text-body-medium text-on-surface-variant">
             {event.venue.name}
             {event.venue.address ? `, ${event.venue.address}` : ""}
