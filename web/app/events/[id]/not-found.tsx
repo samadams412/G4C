@@ -7,7 +7,7 @@ export default function EventNotFound() {
         <p className="rounded-radius-md bg-surface-container-low p-space-32 text-title-medium text-on-surface-variant">
           We couldn&apos;t find that event. It may have been removed or the link is wrong.
         </p>
-        <Link href="/events" className="mt-6 inline-block text-label-large text-primary">
+        <Link href="/events" className="mt-6 inline-flex min-h-11 items-center text-label-large text-primary">
           ← Back to events
         </Link>
       </div>

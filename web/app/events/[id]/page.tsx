@@ -26,7 +26,7 @@ export default async function EventDetailPage({ params }: { params: { id: string
   return (
     <main className="min-h-screen bg-background px-6 py-12">
       <div className="mx-auto max-w-3xl">
-        <Link href="/events" className="mb-6 inline-block text-label-large text-primary">
+        <Link href="/events" className="mb-6 inline-flex min-h-11 items-center text-label-large text-primary">
           ← Back to events
         </Link>
         <hr className="mb-8 border-outline-variant" />

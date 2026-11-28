@@ -61,7 +61,7 @@ export default async function AccountPage() {
             <p className="text-title-medium text-on-surface-variant">You don&apos;t have any tickets yet.</p>
             <Link
               href="/events"
-              className="inline-flex items-center justify-center rounded-radius-sm bg-primary px-4 py-2 text-label-large text-on-primary"
+              className="inline-flex min-h-11 items-center justify-center rounded-radius-sm bg-primary px-4 py-2 text-label-large text-on-primary"
             >
               Browse events
             </Link>

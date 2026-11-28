@@ -57,7 +57,7 @@ export default function RegisterPage() {
                 required
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface"
               />
             </label>
             <label className="flex min-w-0 flex-1 flex-col gap-1 text-label-large text-on-surface">
@@ -66,7 +66,7 @@ export default function RegisterPage() {
                 required
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface"
               />
             </label>
           </div>
@@ -77,7 +77,7 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface"
             />
           </label>
           <label className="flex flex-col gap-1 text-label-large text-on-surface">
@@ -88,7 +88,7 @@ export default function RegisterPage() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface"
             />
           </label>
           <button
