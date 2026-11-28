@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getEvent, getEventTickets, LOW_STOCK } from "@/lib/api";
 import { formatEventDateTime } from "@/lib/format";
 import { getSessionUser } from "@/lib/session";
+import MobileTicketBar from "./MobileTicketBar";
 import PurchaseTickets from "./PurchaseTickets";
 
 export default async function EventDetailPage({ params }: { params: { id: string } }) {
@@ -94,6 +95,7 @@ export default async function EventDetailPage({ params }: { params: { id: string
           </div>
         </div>
       </div>
+      {event.status === "Published" && !soldOut && minPrice !== null && <MobileTicketBar price={minPrice} />}
     </main>
   );
 }
