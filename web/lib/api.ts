@@ -14,6 +14,10 @@ export interface EventSummary {
   capacity: number;
   status: string;
   categories: Category[];
+  venue_name: string;
+  venue_city: string | null;
+  min_price: number | null;
+  tickets_taken: number;
 }
 
 export interface Venue {
