@@ -99,9 +99,9 @@ export default function PurchaseTickets({
 
   if (step.name === "done") {
     return (
-      <div role="status" className="mt-4 flex flex-col gap-space-8 rounded-radius-md border-2 border-primary bg-surface-container-highest p-space-16">
-        <h3 className="font-heading text-title-large text-on-surface">You&apos;re going!</h3>
-        <p className="text-body-medium text-on-surface">
+      <div role="status" className="mt-4 flex flex-col gap-space-8 rounded-radius-md bg-success-container p-space-16 text-on-success-container">
+        <h3 className="font-heading text-title-large">You&apos;re going!</h3>
+        <p className="text-body-medium">
           {step.quantity} ticket{step.quantity === 1 ? "" : "s"} confirmed · ${step.total.toFixed(2)} total
         </p>
         <Link

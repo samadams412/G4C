@@ -47,8 +47,9 @@ for dark:
   --primary: 157 61 0;              /* #9D3D00, main buttons, links, focus ring */
   --on-primary: 255 240 234;        /* text on primary buttons */
   --secondary-container: 255 198 161; /* category chips and tiles */
-  --tertiary-container: 253 179 36; /* "Only N left", payment pending */
-  --error-container: 249 86 48;     /* errors, sold out */
+  --tertiary-container: 176 248 245; /* teal: "Only N left", payment pending */
+  --error-container: 251 79 102;    /* crimson: errors, sold out */
+  --success-container: 192 250 181; /* green: "You're going!", Confirmed chips */
   --background: 255 244 240;
   --surface-container: 255 227 210; /* cards */
   /* ...37 roles */

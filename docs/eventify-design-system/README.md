@@ -21,6 +21,12 @@ Tokens follow the M3 role system: `primary`/`secondary`/`tertiary` each have a b
 - Category chips and tags use `secondary-container` fill with `on-secondary-container` text — never the raw `secondary` color, which is reserved for outlined buttons and links.
 - Urgency/availability badges ("Selling fast," "3 left") use `tertiary-container` / `on-tertiary-container` — a distinct third hue so urgency never gets confused with a primary action or an error.
 - Sold-out / destructive states (cancel a ticket) use `error` / `error-container` — never repurpose `tertiary` for this.
+- Confirmed bookings (the purchase confirmation card, "Confirmed" chips) use `success-container` / `on-success-container`.
+
+**Custom palettes (Phase 15).** `primary`, `secondary`, the surfaces and the outlines are untouched Vibrant output from the seed. Three palettes are overridden so the status colors stop reading as more orange. They're generated with the same M3 2025 tone rules (Material Color Utilities 0.4.0, which reproduces every original token exactly):
+- `tertiary`: teal (HCT hue 195, chroma 32), replacing amber, which sat 35° from primary.
+- `error`: crimson (hue 15, chroma 80). The Vibrant default made `error-container` an orange-red almost identical to `primary-container`.
+- `success`: a new green role (hue 145, chroma 40), mapped with the tertiary tone rules.
 - Event cards sit on `surface-container`; a sticky order-summary panel or anything that should read as "above" the page sits on `surface-container-high`; modals and the selected ticket tier use `surface-container-highest`. This elevation ramp replaces today's colored card borders entirely — depth comes from tone, not hue.
 - Default dividers and input borders use `outline`; decorative, low-emphasis dividers use `outline-variant`.
 - Body copy on any surface uses `on-surface`; secondary/muted copy (event subtext, metadata) uses `on-surface-variant`.

@@ -81,9 +81,16 @@ export default async function EventDetailPage({ params }: { params: { id: string
             <p className="text-body-medium text-on-surface-variant">
               {minPrice === null ? "No tickets available yet." : `$${minPrice.toFixed(2)} per ticket`}
             </p>
-            <p className={`mt-1 text-title-small ${soldOut ? "text-error" : remaining <= LOW_STOCK ? "text-tertiary" : "text-on-surface"}`}>
-              {soldOut ? "Sold out" : remaining <= LOW_STOCK ? `Only ${remaining} spots left` : `${remaining.toLocaleString("en-US")} spots left`}
-            </p>
+            {/* Low availability is a tertiary badge, matching the event cards, so it reads the same in both themes. */}
+            {!soldOut && remaining <= LOW_STOCK ? (
+              <p className="mt-2 inline-block rounded-radius-full bg-tertiary-container px-3 py-1 text-label-medium text-on-tertiary-container">
+                Only {remaining} spots left
+              </p>
+            ) : (
+              <p className={`mt-1 text-title-small ${soldOut ? "text-error" : "text-on-surface"}`}>
+                {soldOut ? "Sold out" : `${remaining.toLocaleString("en-US")} spots left`}
+              </p>
+            )}
             {event.status === "Published" && (
               <PurchaseTickets
                 eventId={event.event_id}

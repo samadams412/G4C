@@ -44,6 +44,10 @@ module.exports = {
         "scrim": "rgb(var(--scrim) / <alpha-value>)",
         "shadow": "rgb(var(--shadow) / <alpha-value>)",
         "surface-tint": "rgb(var(--surface-tint) / <alpha-value>)",
+        "success": "rgb(var(--success) / <alpha-value>)",
+        "on-success": "rgb(var(--on-success) / <alpha-value>)",
+        "success-container": "rgb(var(--success-container) / <alpha-value>)",
+        "on-success-container": "rgb(var(--on-success-container) / <alpha-value>)",
       },
       fontFamily: {
         heading: ["var(--font-display)", "Georgia", "serif"],

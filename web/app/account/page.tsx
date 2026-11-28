@@ -24,7 +24,11 @@ function OrderCard({ order, past }: { order: MyOrder; past: boolean }) {
           {order.ticket_count} ticket{order.ticket_count === 1 ? "" : "s"} · ${order.total_amount.toFixed(2)}
         </p>
       </div>
-      <span className="self-start whitespace-nowrap rounded-radius-full bg-surface-variant px-3 py-1 text-label-medium text-on-surface-variant">
+      <span
+        className={`self-start whitespace-nowrap rounded-radius-full px-3 py-1 text-label-medium ${
+          past ? "bg-surface-variant text-on-surface-variant" : "bg-success-container text-on-success-container"
+        }`}
+      >
         {past ? "Attended" : "Confirmed"}
       </span>
     </li>
