@@ -1,14 +1,19 @@
 # Theming Eventify
 
-Almost all styling is configured in one file: **`web/tailwind.config.js`**.
+Styling is configured in two files:
+
+- **`web/app/globals.css`** holds the color values, as one light set and one dark
+  set of CSS variables.
+- **`web/tailwind.config.js`** holds everything else: the type scale, spacing,
+  radius and fonts. It also maps each color class to its variable.
+
 Components never use raw colors, pixel sizes or font names. They use token
 classes such as `bg-primary`, `text-title-large`, `p-space-16` and
-`rounded-radius-md`, and each class is defined once in that config. Change a
-value there, rebuild, and it changes everywhere.
+`rounded-radius-md`. Change a value in one of those two files, rebuild, and it
+changes everywhere, in both themes.
 
-Two smaller files cover what Tailwind can't: `web/app/layout.tsx` loads the font
-files, and `web/app/globals.css` holds the shared focus ring and tap-target size.
-Two places need hex values copied in by hand (see the last section).
+`web/app/layout.tsx` loads the font files. Only the browser-tab icon has colors
+copied in by hand (see the last section).
 
 The values come from the design system in `docs/eventify-design-system/`
 (`tokens.json`, `README.md`). It's a Material Design 3 palette generated from one
@@ -18,41 +23,72 @@ seed color, `#B2501B`, with the Vibrant scheme.
 
 | To change | Edit | Example class |
 |---|---|---|
-| Colors (the whole theme) | `web/tailwind.config.js` → `theme.extend.colors` | `bg-primary`, `text-on-surface` |
+| Colors, light and dark | `web/app/globals.css` → the `:root` (light) and `[data-theme="dark"]` variable blocks | `bg-primary`, `text-on-surface` |
+| Add or rename a color role | `tailwind.config.js` → `colors` (maps class name → variable) | |
+| Default theme / toggle | `web/app/layout.tsx` (`THEME_SCRIPT`), `web/app/ThemeToggle.tsx` | |
 | Font families | `web/app/layout.tsx` (which fonts load) and `tailwind.config.js` → `fontFamily` | `font-heading`, `font-body` |
 | Type scale | `tailwind.config.js` → `fontSize` | `text-headline-large` |
 | Spacing | `tailwind.config.js` → `spacing` | `p-space-16`, `gap-space-24` |
 | Corner radius (shape) | `tailwind.config.js` → `borderRadius` | `rounded-radius-md` |
 | Focus ring, minimum tap target | `web/app/globals.css` | applies automatically |
-| Stripe card form colors | `web/app/events/[id]/PurchaseTickets.tsx` → `STRIPE_APPEARANCE` | hex, by hand |
-
 ## Colors
 
 Each M3 role has a base color, an `on-` color for text on top of it, and a
 `-container` variant. Components only use roles, so changing a role recolors
 every button, chip and card that uses it.
 
+The values live in `globals.css` as space-separated RGB, once for light and once
+for dark:
+
+```css
+/* web/app/globals.css */
+:root {
+  color-scheme: light;
+  --primary: 157 61 0;              /* #9D3D00, main buttons, links, focus ring */
+  --on-primary: 255 240 234;        /* text on primary buttons */
+  --secondary-container: 255 198 161; /* category chips and tiles */
+  --tertiary-container: 253 179 36; /* "Only N left", payment pending */
+  --error-container: 249 86 48;     /* errors, sold out */
+  --background: 255 244 240;
+  --surface-container: 255 227 210; /* cards */
+  /* ...37 roles */
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: 255 145 92;            /* #FF915C */
+  --background: 28 9 0;
+  /* ...the same 37 roles, dark values */
+}
+```
+
+Tailwind turns each role into classes by pointing at the variable:
+
 ```js
 // web/tailwind.config.js
 colors: {
-  primary: "#9D3D00",              // main buttons, links, focus ring
-  "on-primary": "#FFF0EA",         // text on primary buttons
-  "primary-container": "#FF7A34",  // selected filter chip
-  "secondary-container": "#FFC6A1",// category chips
-  "tertiary-container": "#FDB324", // "Confirming payment" state
-  "error-container": "#F95630",    // errors, sold out
-  background: "#FFF4F0",
-  "surface-container": "#FFE3D2",  // cards
-  "surface-container-high": "#FFDCC6", // tickets panel
-  outline: "#9F6B48",              // input and chip borders
-  // ...37 roles in total
+  "primary": "rgb(var(--primary) / <alpha-value>)",
+  "surface-container": "rgb(var(--surface-container) / <alpha-value>)",
+  // ...
 },
 ```
 
-To re-theme the whole app, generate a new scheme from a different seed color
-(for example with the Material Theme Builder) and paste the new values over
-these keys. Keep each `on-*` value paired with its own base color: the pairs are
-what keep text contrast at WCAG AA.
+Both sets are generated from `docs/eventify-design-system/tokens.json`. To
+re-theme the whole app, generate a new scheme from a different seed color (for
+example with the Material Theme Builder) and replace the numbers in both blocks.
+Keep each `on-*` value paired with its own base color: the pairs are what keep
+text contrast at WCAG AA. Every text pair checks out at AA in both themes.
+
+## Dark mode
+
+- **Default:** visitors get the theme their OS asks for.
+- **Toggle:** the sun/moon button in the nav switches theme and saves the choice
+  in `localStorage`.
+- **No flash:** a tiny script in `layout.tsx` sets `data-theme` on `<html>` before
+  the first paint, so dark devices never see a light page first.
+- **Stripe form:** Stripe's card form can't read the page's CSS, so
+  `PurchaseTickets.tsx` reads the current variables when checkout opens and
+  passes them to Stripe. It follows the theme with no extra hex values to keep
+  in sync.
 
 ## Fonts
 
@@ -115,7 +151,7 @@ corners, and changing it to `"999px"` makes them all pills.
 /* web/app/globals.css */
 @layer base {
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid theme("colors.primary");
+    outline: 2px solid rgb(var(--primary));
     outline-offset: 2px;
   }
   button, select, input:not([type="checkbox"]):not([type="radio"]) {
@@ -124,17 +160,13 @@ corners, and changing it to `"999px"` makes them all pills.
 }
 ```
 
-The focus ring reads `primary` from the config, so it follows a color change
-automatically.
+The focus ring uses the `--primary` variable, so it follows color and theme
+changes automatically.
 
-## The two places that need manual updates
+## The one place that needs a manual update
 
-- **Stripe's card form** (`STRIPE_APPEARANCE` in `PurchaseTickets.tsx`) renders
-  inside Stripe's own iframe, so it can't read Tailwind classes or CSS variables.
-  Its four colors and its radius are copied as hex and pixel values, with a
-  comment naming each token.
-- **The browser-tab icon** (`web/app/icon.svg`) uses the `primary` and
-  `primary-container` hex values.
+**The browser-tab icon** (`web/app/icon.svg`) is a static file, so it has the
+light `primary` and `primary-container` hex values written into it.
 
 ## Layout
 
