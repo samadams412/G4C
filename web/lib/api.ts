@@ -42,8 +42,23 @@ export interface Ticket {
   status: string;
 }
 
-async function apiFetch<T>(path: string): Promise<T> {
-  const res = await fetch(`${process.env.API_URL}${path}`, { cache: "no-store" });
+export interface MyOrder {
+  order_id: number;
+  order_date: string;
+  status: string;
+  total_amount: number;
+  ticket_count: number;
+  event_id: number;
+  event_title: string;
+  start_time: string;
+  venue_name: string;
+}
+
+async function apiFetch<T>(path: string, token?: string): Promise<T> {
+  const res = await fetch(`${process.env.API_URL}${path}`, {
+    cache: "no-store",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
   if (!res.ok) {
     throw new Error(`API request to ${path} failed with ${res.status}`);
   }
@@ -73,5 +88,10 @@ export async function getEvent(id: number): Promise<EventDetail | null> {
 
 export async function getEventTickets(id: number): Promise<Ticket[]> {
   const result = await apiFetch<{ data: Ticket[] }>(`/tickets?event_id=${id}&pageSize=100`);
+  return result.data;
+}
+
+export async function getMyOrders(token: string): Promise<MyOrder[]> {
+  const result = await apiFetch<{ data: MyOrder[] }>("/orders", token);
   return result.data;
 }
