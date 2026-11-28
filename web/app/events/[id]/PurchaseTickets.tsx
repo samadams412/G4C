@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Elements } from "@stripe/react-stripe-js";
 import { getStripe } from "@/lib/stripe";
@@ -13,17 +14,24 @@ type Step =
   | { name: "done"; total: number; quantity: number }
   | { name: "failed" };
 
-const STRIPE_APPEARANCE = {
-  theme: "stripe" as const,
-  variables: {
-    colorPrimary: "#9D3D00", // primary
-    colorBackground: "#FFF4F0", // background
-    colorText: "#4A2507", // on-surface
-    colorDanger: "#B02500", // error
-    fontFamily: '"Public Sans", system-ui, -apple-system, sans-serif',
-    borderRadius: "8px", // radius-sm
-  },
-};
+// Stripe's iframe can't read our CSS, so the current theme's token values are read
+// from the page (globals.css stores them as "R G B") and handed over as hex.
+function stripeAppearance() {
+  const css = getComputedStyle(document.documentElement);
+  const hex = (token: string) =>
+    "#" + css.getPropertyValue(`--${token}`).trim().split(/\s+/).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+  return {
+    theme: document.documentElement.dataset.theme === "dark" ? ("night" as const) : ("stripe" as const),
+    variables: {
+      colorPrimary: hex("primary"),
+      colorBackground: hex("background"),
+      colorText: hex("on-surface"),
+      colorDanger: hex("error"),
+      fontFamily: '"Public Sans", system-ui, -apple-system, sans-serif',
+      borderRadius: "8px", // radius-sm
+    },
+  };
+}
 
 // Stripe's iframe can't see this page's CSS variables or next/font files, so
 // the family is named literally and loaded here.
@@ -36,6 +44,11 @@ const STRIPE_FONTS = [
 // POST /webhooks/stripe lands and flips it — that can trail the browser's
 // confirmPayment call by a beat.
 const POLL_INTERVAL_MS = 1500;
+
+function scrollToTickets() {
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("tickets")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+}
 const POLL_TIMEOUT_MS = 30_000;
 
 export default function PurchaseTickets({
@@ -63,10 +76,40 @@ export default function PurchaseTickets({
     };
   }, []);
 
+  // Card form / confirmation: bring the panel to the top so Pay and the result aren't below
+  // the fold. Stripe's iframe keeps growing after it mounts, so re-aim on each resize for a
+  // moment, and stop as soon as the visitor scrolls on their own.
+  useEffect(() => {
+    if (step.name !== "pay" && step.name !== "done") return;
+    const panel = document.getElementById("tickets");
+    if (!panel) return;
+    const observer = new ResizeObserver(scrollToTickets);
+    observer.observe(panel);
+    const stop = () => observer.disconnect();
+    const timer = setTimeout(stop, 1500);
+    window.addEventListener("wheel", stop, { once: true });
+    window.addEventListener("touchstart", stop, { once: true });
+    return () => {
+      stop();
+      clearTimeout(timer);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, [step.name]);
+
   if (step.name === "done") {
     return (
-      <div className="mt-4 rounded-radius-sm border-2 border-primary bg-surface-container-highest px-4 py-3 text-title-small text-on-surface">
-        {step.quantity} ticket{step.quantity === 1 ? "" : "s"} confirmed for ${step.total.toFixed(2)}.
+      <div role="status" className="mt-4 flex flex-col gap-space-8 rounded-radius-md bg-success-container p-space-16 text-on-success-container">
+        <h3 className="font-heading text-title-large">You&apos;re going!</h3>
+        <p className="text-body-medium">
+          {step.quantity} ticket{step.quantity === 1 ? "" : "s"} confirmed · ${step.total.toFixed(2)} total
+        </p>
+        <Link
+          href="/account"
+          className="mt-space-8 inline-flex min-h-11 items-center justify-center self-start rounded-radius-sm bg-primary px-4 py-2 text-label-large text-on-primary"
+        >
+          View my tickets
+        </Link>
       </div>
     );
   }
@@ -101,16 +144,25 @@ export default function PurchaseTickets({
     return (
       <Elements
         stripe={getStripe()}
-        options={{ clientSecret: step.clientSecret, appearance: STRIPE_APPEARANCE, fonts: STRIPE_FONTS }}
+        options={{ clientSecret: step.clientSecret, appearance: stripeAppearance(), fonts: STRIPE_FONTS }}
       >
-        <CheckoutForm
-          total={step.total}
-          onCancel={() => setStep({ name: "select" })}
-          onSettled={() => {
-            setStep({ name: "pending", orderId: step.orderId, total: step.total, quantity: step.quantity });
-            pollOrder(step.orderId, step.total, step.quantity);
-          }}
-        />
+        <div data-checkout>
+          {/* Summary of the reservation the server just created (its own qty and total). */}
+          <p className="mt-4 flex justify-between rounded-radius-sm bg-surface-container-highest px-3 py-2 text-body-medium text-on-surface">
+            <span>
+              {step.quantity} ticket{step.quantity === 1 ? "" : "s"} reserved
+            </span>
+            <span className="text-title-medium">${step.total.toFixed(2)}</span>
+          </p>
+          <CheckoutForm
+            total={step.total}
+            onCancel={() => setStep({ name: "select" })}
+            onSettled={() => {
+              setStep({ name: "pending", orderId: step.orderId, total: step.total, quantity: step.quantity });
+              pollOrder(step.orderId, step.total, step.quantity);
+            }}
+          />
+        </div>
       </Elements>
     );
   }
@@ -183,23 +235,44 @@ export default function PurchaseTickets({
   return (
     <div className="mt-4 flex flex-col gap-3">
       {error && <p className="rounded-radius-sm bg-error-container px-3 py-2 text-body-medium text-on-error-container">{error}</p>}
-      <div className="flex items-center gap-3">
-        <label htmlFor="quantity" className="text-label-large text-on-surface">
+      <div className="flex items-center justify-between gap-3">
+        <span id="quantity-label" className="text-label-large text-on-surface">
           Tickets
-        </label>
-        <select
-          id="quantity"
-          value={quantity}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface focus:border-primary focus:outline-none"
+        </span>
+        <div
+          role="group"
+          aria-labelledby="quantity-label"
+          className="flex items-center rounded-radius-full border border-outline bg-surface-container-lowest"
         >
-          {Array.from({ length: maxQty }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            disabled={quantity <= 1}
+            aria-label="Remove a ticket"
+            className="w-11 rounded-radius-full text-title-large text-primary disabled:text-on-surface-variant disabled:opacity-40"
+          >
+            −
+          </button>
+          <output aria-live="polite" className="w-8 text-center text-title-medium text-on-surface">
+            {quantity}
+          </output>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+            disabled={quantity >= maxQty}
+            aria-label="Add a ticket"
+            className="w-11 rounded-radius-full text-title-large text-primary disabled:text-on-surface-variant disabled:opacity-40"
+          >
+            +
+          </button>
+        </div>
       </div>
+      <p className="flex justify-between border-t border-outline-variant pt-space-8 text-body-medium text-on-surface-variant">
+        <span>
+          {quantity} × ${pricePerTicket.toFixed(2)}
+        </span>
+        <span className="text-title-medium text-on-surface">${(pricePerTicket * quantity).toFixed(2)}</span>
+      </p>
       <button
         onClick={handleReserve}
         disabled={reserving}
@@ -207,7 +280,7 @@ export default function PurchaseTickets({
       >
         {reserving
           ? "Reserving…"
-          : `Reserve ${quantity} ticket${quantity === 1 ? "" : "s"} for $${(pricePerTicket * quantity).toFixed(2)}`}
+          : `Reserve ${quantity} ticket${quantity === 1 ? "" : "s"}`}
       </button>
     </div>
   );

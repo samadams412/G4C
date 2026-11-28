@@ -178,14 +178,25 @@ app.get("/events", async (req, res) => {
 
     const [rows] = await pool.query(
       `SELECT e.event_id, e.organizer_id, e.venue_id, e.title, e.description,
-              e.start_time, e.end_time, e.capacity, e.status
-       FROM event e ${whereClause}
+              e.start_time, e.end_time, e.capacity, e.status,
+              v.name AS venue_name, v.city AS venue_city,
+              -- Same rules as the detail page: purchases charge the lowest live price,
+              -- and every non-refunded ticket takes a spot.
+              (SELECT MIN(t.price) FROM ticket t WHERE t.event_id = e.event_id AND t.status <> 'Refunded') AS min_price,
+              (SELECT COUNT(*) FROM ticket t WHERE t.event_id = e.event_id AND t.status <> 'Refunded') AS tickets_taken
+       FROM event e
+       JOIN venue v ON v.venue_id = e.venue_id
+       ${whereClause}
        ORDER BY e.start_time ASC
        LIMIT ? OFFSET ?`,
       [...params, pageSize, (page - 1) * pageSize]
     );
 
-    const events = rows as { event_id: number }[];
+    const events = (rows as { event_id: number; min_price: string | null; tickets_taken: number }[]).map((e) => ({
+      ...e,
+      min_price: e.min_price === null ? null : Number(e.min_price),
+      tickets_taken: Number(e.tickets_taken),
+    }));
     const eventIds = events.map((e) => e.event_id);
     const categoriesByEvent = new Map<number, { category_id: number; name: string }[]>();
     if (eventIds.length > 0) {
@@ -727,6 +738,36 @@ app.post("/tickets/purchase", authenticate, async (req, res) => {
     res.status(500).json({ error: "internal error" });
   } finally {
     connection.release();
+  }
+});
+
+// The caller's own completed orders, for the account page. Scoped to the
+// token's user_id only (admins included), and each order covers one event.
+app.get("/orders", authenticate, async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT o.order_id, o.order_date, o.status, o.total_amount,
+              COUNT(t.ticket_id) AS ticket_count,
+              e.event_id, e.title AS event_title, e.start_time, v.name AS venue_name
+       FROM orders o
+       JOIN ticket t ON t.order_id = o.order_id
+       JOIN event e ON e.event_id = t.event_id
+       JOIN venue v ON v.venue_id = e.venue_id
+       WHERE o.user_id = ? AND o.status = 'Completed'
+       GROUP BY o.order_id, e.event_id
+       ORDER BY e.start_time ASC`,
+      [req.user!.user_id]
+    );
+    res.status(200).json({
+      data: (rows as { total_amount: string; ticket_count: number }[]).map((r) => ({
+        ...r,
+        total_amount: Number(r.total_amount),
+        ticket_count: Number(r.ticket_count),
+      })),
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "internal error" });
   }
 });
 

@@ -4,7 +4,7 @@ import EventsList from "./EventsList";
 export default async function EventsPage() {
   let events, categories;
   try {
-    [events, categories] = await Promise.all([getEvents(), getCategories()]);
+    [{ events }, categories] = await Promise.all([getEvents(), getCategories()]);
   } catch {
     return (
       <main className="min-h-screen bg-background px-6 py-12">
