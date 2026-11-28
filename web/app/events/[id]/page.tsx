@@ -12,7 +12,8 @@ export default async function EventDetailPage({ params }: { params: { id: string
   }
 
   const event = await getEvent(eventId);
-  if (!event) {
+  // Drafts aren't public. Completed/Canceled stay visible so past orders can link to them.
+  if (!event || event.status === "Draft") {
     notFound();
   }
 
