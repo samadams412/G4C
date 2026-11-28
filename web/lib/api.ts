@@ -20,6 +20,9 @@ export interface EventSummary {
   tickets_taken: number;
 }
 
+// At or below this many spots an event reads as "Only N left", in tertiary (the urgency role).
+export const LOW_STOCK = 150;
+
 export interface Venue {
   venue_id: number;
   name: string;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getEvent, getEventTickets } from "@/lib/api";
+import { getEvent, getEventTickets, LOW_STOCK } from "@/lib/api";
 import { formatEventDateTime } from "@/lib/format";
 import { getSessionUser } from "@/lib/session";
 import PurchaseTickets from "./PurchaseTickets";
@@ -75,8 +75,8 @@ export default async function EventDetailPage({ params }: { params: { id: string
             <p className="text-body-medium text-on-surface-variant">
               {minPrice === null ? "No tickets available yet." : `$${minPrice.toFixed(2)} per ticket`}
             </p>
-            <p className={`mt-1 text-title-small ${soldOut ? "text-error" : "text-on-surface"}`}>
-              {soldOut ? "Sold out" : `${remaining.toLocaleString("en-US")} spots left`}
+            <p className={`mt-1 text-title-small ${soldOut ? "text-error" : remaining <= LOW_STOCK ? "text-tertiary" : "text-on-surface"}`}>
+              {soldOut ? "Sold out" : remaining <= LOW_STOCK ? `Only ${remaining} spots left` : `${remaining.toLocaleString("en-US")} spots left`}
             </p>
             {event.status === "Published" && (
               <PurchaseTickets

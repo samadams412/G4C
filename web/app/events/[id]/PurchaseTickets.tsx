@@ -113,6 +113,13 @@ export default function PurchaseTickets({
         stripe={getStripe()}
         options={{ clientSecret: step.clientSecret, appearance: STRIPE_APPEARANCE, fonts: STRIPE_FONTS }}
       >
+        {/* Summary of the reservation the server just created (its own qty and total). */}
+        <p className="mt-4 flex justify-between rounded-radius-sm bg-surface-container-highest px-3 py-2 text-body-medium text-on-surface">
+          <span>
+            {step.quantity} ticket{step.quantity === 1 ? "" : "s"} reserved
+          </span>
+          <span className="text-title-medium">${step.total.toFixed(2)}</span>
+        </p>
         <CheckoutForm
           total={step.total}
           onCancel={() => setStep({ name: "select" })}
@@ -193,23 +200,44 @@ export default function PurchaseTickets({
   return (
     <div className="mt-4 flex flex-col gap-3">
       {error && <p className="rounded-radius-sm bg-error-container px-3 py-2 text-body-medium text-on-error-container">{error}</p>}
-      <div className="flex items-center gap-3">
-        <label htmlFor="quantity" className="text-label-large text-on-surface">
+      <div className="flex items-center justify-between gap-3">
+        <span id="quantity-label" className="text-label-large text-on-surface">
           Tickets
-        </label>
-        <select
-          id="quantity"
-          value={quantity}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          className="rounded-radius-sm border-2 border-outline bg-surface-container-lowest px-3 py-2 text-on-surface"
+        </span>
+        <div
+          role="group"
+          aria-labelledby="quantity-label"
+          className="flex items-center rounded-radius-full border border-outline bg-surface-container-lowest"
         >
-          {Array.from({ length: maxQty }, (_, i) => i + 1).map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+            disabled={quantity <= 1}
+            aria-label="Remove a ticket"
+            className="w-11 rounded-radius-full text-title-large text-primary disabled:text-on-surface-variant disabled:opacity-40"
+          >
+            −
+          </button>
+          <output aria-live="polite" className="w-8 text-center text-title-medium text-on-surface">
+            {quantity}
+          </output>
+          <button
+            type="button"
+            onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+            disabled={quantity >= maxQty}
+            aria-label="Add a ticket"
+            className="w-11 rounded-radius-full text-title-large text-primary disabled:text-on-surface-variant disabled:opacity-40"
+          >
+            +
+          </button>
+        </div>
       </div>
+      <p className="flex justify-between border-t border-outline-variant pt-space-8 text-body-medium text-on-surface-variant">
+        <span>
+          {quantity} × ${pricePerTicket.toFixed(2)}
+        </span>
+        <span className="text-title-medium text-on-surface">${(pricePerTicket * quantity).toFixed(2)}</span>
+      </p>
       <button
         onClick={handleReserve}
         disabled={reserving}
@@ -217,7 +245,7 @@ export default function PurchaseTickets({
       >
         {reserving
           ? "Reserving…"
-          : `Reserve ${quantity} ticket${quantity === 1 ? "" : "s"} for $${(pricePerTicket * quantity).toFixed(2)}`}
+          : `Reserve ${quantity} ticket${quantity === 1 ? "" : "s"}`}
       </button>
     </div>
   );

@@ -1,9 +1,6 @@
 import Link from "next/link";
-import type { EventSummary } from "@/lib/api";
+import { LOW_STOCK, type EventSummary } from "@/lib/api";
 import { formatEventDate } from "@/lib/format";
-
-// "Only N left" shows at or below this many spots; it uses tertiary, the system's urgency role.
-const LOW_STOCK = 150;
 
 export default function EventCard({ event }: { event: EventSummary }) {
   const remaining = Math.max(0, event.capacity - event.tickets_taken);
