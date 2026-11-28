@@ -44,12 +44,13 @@ export default function EventsList({
   }
 
   const filteredEvents = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return events.filter(
-      (event) =>
-        (selectedCategory === null || event.categories.some((c) => c.category_id === selectedCategory)) &&
-        (!q || [event.title, event.venue_name, event.venue_city ?? ""].some((s) => s.toLowerCase().includes(q)))
-    );
+    // Every typed word must start a word in the title, venue or city ("art" finds "Art Showcase", not "Startup").
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    return events.filter((event) => {
+      if (selectedCategory !== null && !event.categories.some((c) => c.category_id === selectedCategory)) return false;
+      const words = `${event.title} ${event.venue_name} ${event.venue_city ?? ""}`.toLowerCase().split(/[^a-z0-9]+/);
+      return terms.every((t) => words.some((w) => w.startsWith(t)));
+    });
   }, [events, selectedCategory, query]);
 
   return (
