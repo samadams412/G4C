@@ -178,14 +178,25 @@ app.get("/events", async (req, res) => {
 
     const [rows] = await pool.query(
       `SELECT e.event_id, e.organizer_id, e.venue_id, e.title, e.description,
-              e.start_time, e.end_time, e.capacity, e.status
-       FROM event e ${whereClause}
+              e.start_time, e.end_time, e.capacity, e.status,
+              v.name AS venue_name, v.city AS venue_city,
+              -- Same rules as the detail page: purchases charge the lowest live price,
+              -- and every non-refunded ticket takes a spot.
+              (SELECT MIN(t.price) FROM ticket t WHERE t.event_id = e.event_id AND t.status <> 'Refunded') AS min_price,
+              (SELECT COUNT(*) FROM ticket t WHERE t.event_id = e.event_id AND t.status <> 'Refunded') AS tickets_taken
+       FROM event e
+       JOIN venue v ON v.venue_id = e.venue_id
+       ${whereClause}
        ORDER BY e.start_time ASC
        LIMIT ? OFFSET ?`,
       [...params, pageSize, (page - 1) * pageSize]
     );
 
-    const events = rows as { event_id: number }[];
+    const events = (rows as { event_id: number; min_price: string | null; tickets_taken: number }[]).map((e) => ({
+      ...e,
+      min_price: e.min_price === null ? null : Number(e.min_price),
+      tickets_taken: Number(e.tickets_taken),
+    }));
     const eventIds = events.map((e) => e.event_id);
     const categoriesByEvent = new Map<number, { category_id: number; name: string }[]>();
     if (eventIds.length > 0) {
