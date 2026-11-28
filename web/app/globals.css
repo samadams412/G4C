@@ -1,3 +1,148 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Color tokens (space-separated RGB so Tailwind can add opacity). Light is the default. */
+  :root {
+    color-scheme: light;
+    --primary: 157 61 0;
+    --on-primary: 255 240 234;
+    --primary-container: 255 122 52;
+    --on-primary-container: 65 21 0;
+    --secondary: 145 71 0;
+    --on-secondary: 255 240 232;
+    --secondary-container: 255 198 161;
+    --on-secondary-container: 115 55 0;
+    --tertiary: 123 84 0;
+    --on-tertiary: 255 240 224;
+    --tertiary-container: 253 179 36;
+    --on-tertiary-container: 83 55 0;
+    --error: 176 37 0;
+    --on-error: 255 239 236;
+    --error-container: 249 86 48;
+    --on-error-container: 82 12 0;
+    --background: 255 244 240;
+    --on-background: 74 37 7;
+    --surface: 255 244 240;
+    --on-surface: 74 37 7;
+    --surface-variant: 255 212 186;
+    --on-surface-variant: 127 80 47;
+    --surface-dim: 255 201 167;
+    --surface-bright: 255 244 240;
+    --surface-container-lowest: 255 255 255;
+    --surface-container-low: 255 237 228;
+    --surface-container: 255 227 210;
+    --surface-container-high: 255 220 198;
+    --surface-container-highest: 255 212 186;
+    --outline: 159 107 72;
+    --outline-variant: 220 160 121;
+    --inverse-surface: 28 9 0;
+    --inverse-on-surface: 202 144 106;
+    --inverse-primary: 252 108 23;
+    --scrim: 0 0 0;
+    --shadow: 0 0 0;
+    --surface-tint: 157 61 0;
+  }
+
+  /* Dark: chosen explicitly with the nav toggle... */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: 255 145 92;
+    --on-primary: 84 29 0;
+    --primary-container: 255 122 52;
+    --on-primary-container: 65 21 0;
+    --secondary: 252 143 59;
+    --on-secondary: 74 33 0;
+    --secondary-container: 150 73 0;
+    --on-secondary-container: 255 246 242;
+    --tertiary: 255 197 102;
+    --on-tertiary: 95 64 0;
+    --tertiary-container: 253 179 36;
+    --on-tertiary-container: 83 55 0;
+    --error: 255 115 81;
+    --on-error: 69 9 0;
+    --error-container: 185 41 2;
+    --on-error-container: 255 210 200;
+    --background: 28 9 0;
+    --on-background: 255 223 205;
+    --surface: 28 9 0;
+    --on-surface: 255 223 205;
+    --surface-variant: 64 28 0;
+    --on-surface-variant: 217 158 119;
+    --surface-dim: 28 9 0;
+    --surface-bright: 74 33 0;
+    --surface-container-lowest: 0 0 0;
+    --surface-container-low: 36 13 0;
+    --surface-container: 46 18 0;
+    --surface-container-high: 55 23 0;
+    --surface-container-highest: 64 28 0;
+    --outline: 157 106 70;
+    --outline-variant: 104 61 30;
+    --inverse-surface: 255 248 245;
+    --inverse-on-surface: 120 74 41;
+    --inverse-primary: 163 64 0;
+    --scrim: 0 0 0;
+    --shadow: 0 0 0;
+    --surface-tint: 255 145 92;
+  }
+
+  /* ...or inherited from the OS when the visitor hasn't picked one. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: 255 145 92;
+      --on-primary: 84 29 0;
+      --primary-container: 255 122 52;
+      --on-primary-container: 65 21 0;
+      --secondary: 252 143 59;
+      --on-secondary: 74 33 0;
+      --secondary-container: 150 73 0;
+      --on-secondary-container: 255 246 242;
+      --tertiary: 255 197 102;
+      --on-tertiary: 95 64 0;
+      --tertiary-container: 253 179 36;
+      --on-tertiary-container: 83 55 0;
+      --error: 255 115 81;
+      --on-error: 69 9 0;
+      --error-container: 185 41 2;
+      --on-error-container: 255 210 200;
+      --background: 28 9 0;
+      --on-background: 255 223 205;
+      --surface: 28 9 0;
+      --on-surface: 255 223 205;
+      --surface-variant: 64 28 0;
+      --on-surface-variant: 217 158 119;
+      --surface-dim: 28 9 0;
+      --surface-bright: 74 33 0;
+      --surface-container-lowest: 0 0 0;
+      --surface-container-low: 36 13 0;
+      --surface-container: 46 18 0;
+      --surface-container-high: 55 23 0;
+      --surface-container-highest: 64 28 0;
+      --outline: 157 106 70;
+      --outline-variant: 104 61 30;
+      --inverse-surface: 255 248 245;
+      --inverse-on-surface: 120 74 41;
+      --inverse-primary: 163 64 0;
+      --scrim: 0 0 0;
+      --shadow: 0 0 0;
+      --surface-tint: 255 145 92;
+    }
+  }
+}
+
+@layer base {
+  /* One focus ring for every interactive element, keyboard focus only. */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* 44px minimum tap target (WCAG 2.5.5) for controls; filter chips are buttons. */
+  button,
+  select,
+  input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+  }
+}

@@ -23,7 +23,8 @@ export async function middleware(request: NextRequest) {
   );
 
   if (valid) {
-    return NextResponse.next();
+    const onAuthPage = ["/login", "/register"].includes(request.nextUrl.pathname);
+    return onAuthPage ? NextResponse.redirect(new URL("/events", request.url)) : NextResponse.next();
   }
 
   const response = isProtected

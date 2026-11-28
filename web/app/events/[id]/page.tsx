@@ -1,19 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getEvent, getEventTickets } from "@/lib/api";
+import { getEvent, getEventTickets, LOW_STOCK } from "@/lib/api";
+import { formatEventDateTime } from "@/lib/format";
 import { getSessionUser } from "@/lib/session";
 import PurchaseTickets from "./PurchaseTickets";
-
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
 
 export default async function EventDetailPage({ params }: { params: { id: string } }) {
   const eventId = Number(params.id);
@@ -22,7 +12,8 @@ export default async function EventDetailPage({ params }: { params: { id: string
   }
 
   const event = await getEvent(eventId);
-  if (!event) {
+  // Drafts aren't public. Completed/Canceled stay visible so past orders can link to them.
+  if (!event || event.status === "Draft") {
     notFound();
   }
 
@@ -30,74 +21,72 @@ export default async function EventDetailPage({ params }: { params: { id: string
   const activeTickets = tickets.filter((t) => t.status !== "Refunded");
   const prices = activeTickets.map((t) => Number(t.price)).filter((p) => !Number.isNaN(p));
   const minPrice = prices.length ? Math.min(...prices) : null;
-  const maxPrice = prices.length ? Math.max(...prices) : null;
-  const spotsTaken = activeTickets.length;
-  const remaining = Math.max(0, event.capacity - spotsTaken);
+  const remaining = Math.max(0, event.capacity - activeTickets.length);
   const soldOut = remaining <= 0;
 
   return (
     <main className="min-h-screen bg-background px-6 py-12">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/events" className="mb-6 inline-block text-label-large text-primary">
+      <div className="mx-auto max-w-3xl lg:max-w-5xl">
+        <Link href="/events" className="mb-6 inline-flex min-h-11 items-center text-label-large text-primary">
           ← Back to events
         </Link>
         <hr className="mb-8 border-outline-variant" />
 
-        <div className="flex flex-wrap items-center gap-2">
-          {event.categories.map((category) => (
-            <span
-              key={category.category_id}
-              className="rounded-radius-full bg-secondary-container px-3 py-1 text-label-medium text-on-secondary-container"
-            >
-              {category.name}
-            </span>
-          ))}
-          {event.status !== "Published" && (
-            <span className="rounded-radius-full bg-surface-variant px-3 py-1 text-label-medium text-on-surface-variant">
-              {event.status}
-            </span>
-          )}
-        </div>
+        {/* lg+: info left, sticky Tickets panel right. Below lg this wrapper is plain block flow. */}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-space-32">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              {event.categories.map((category) => (
+                <span
+                  key={category.category_id}
+                  className="rounded-radius-full bg-secondary-container px-3 py-1 text-label-medium text-on-secondary-container"
+                >
+                  {category.name}
+                </span>
+              ))}
+              {event.status !== "Published" && (
+                <span className="rounded-radius-full bg-surface-variant px-3 py-1 text-label-medium text-on-surface-variant">
+                  {event.status}
+                </span>
+              )}
+            </div>
 
-        <h1 className="mb-6 mt-3 font-heading text-headline-large text-on-background">{event.title}</h1>
+            <h1 className="mb-6 mt-3 font-heading text-headline-large text-on-background">{event.title}</h1>
 
-        <div className="mb-6 flex flex-col gap-2 rounded-radius-md bg-surface-container p-space-16">
-          <p className="text-title-medium text-on-surface">{formatDateTime(event.start_time)}</p>
-          <p className="text-body-medium text-on-surface-variant">
-            {event.venue.name}
-            {event.venue.address ? `, ${event.venue.address}` : ""}
-            {event.venue.city ? `, ${event.venue.city}` : ""}
-          </p>
-        </div>
+            <div className="mb-6 flex flex-col gap-2 rounded-radius-md bg-surface-container p-space-16">
+              <p className="text-title-medium text-on-surface">{formatEventDateTime(event.start_time)}</p>
+              <p className="text-body-medium text-on-surface-variant">
+                {event.venue.name}
+                {event.venue.address ? `, ${event.venue.address}` : ""}
+                {event.venue.city ? `, ${event.venue.city}` : ""}
+              </p>
+            </div>
 
-        {event.description && (
-          <p className="mb-6 whitespace-pre-line text-body-large text-on-surface">
-            {event.description}
-          </p>
-        )}
+            {event.description && (
+              <p className="mb-6 whitespace-pre-line text-body-large text-on-surface">
+                {event.description}
+              </p>
+            )}
+          </div>
 
-        <div className="rounded-radius-lg bg-surface-container-high p-space-24">
-          <h2 className="mb-2 font-heading text-title-large text-on-surface">Tickets</h2>
-          {minPrice === null ? (
-            <p className="text-body-medium text-on-surface-variant">No tickets available yet.</p>
-          ) : (
+          <div className="rounded-radius-lg bg-surface-container-high p-space-24 lg:sticky lg:top-space-24">
+            <h2 className="mb-2 font-heading text-title-large text-on-surface">Tickets</h2>
+            {/* The API charges the lowest existing ticket price, so that is the only price shown. */}
             <p className="text-body-medium text-on-surface-variant">
-              {minPrice === maxPrice
-                ? `$${minPrice.toFixed(2)} per ticket`
-                : `$${minPrice.toFixed(2)}–$${maxPrice!.toFixed(2)} per ticket`}
+              {minPrice === null ? "No tickets available yet." : `$${minPrice.toFixed(2)} per ticket`}
             </p>
-          )}
-          <p className={`mt-1 text-title-small ${soldOut ? "text-error" : "text-on-surface"}`}>
-            {soldOut ? "Sold out" : `${spotsTaken} of ${event.capacity} spots taken`}
-          </p>
-          {event.status === "Published" && (
-            <PurchaseTickets
-              eventId={event.event_id}
-              remaining={remaining}
-              pricePerTicket={minPrice}
-              isLoggedIn={!!user}
-            />
-          )}
+            <p className={`mt-1 text-title-small ${soldOut ? "text-error" : remaining <= LOW_STOCK ? "text-tertiary" : "text-on-surface"}`}>
+              {soldOut ? "Sold out" : remaining <= LOW_STOCK ? `Only ${remaining} spots left` : `${remaining.toLocaleString("en-US")} spots left`}
+            </p>
+            {event.status === "Published" && (
+              <PurchaseTickets
+                eventId={event.event_id}
+                remaining={remaining}
+                pricePerTicket={minPrice}
+                isLoggedIn={!!user}
+              />
+            )}
+          </div>
         </div>
       </div>
     </main>
